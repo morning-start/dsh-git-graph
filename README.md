@@ -80,6 +80,18 @@ lib/errors.js        错误分类：可恢复 vs 可展示
 `GIT_TERMINAL_PROMPT=0`（不会卡在凭据提示）、`GIT_OPTIONAL_LOCKS=0`（读命令不抢 index 锁）、
 locale 固定（解析结果不受宿主语言影响）。
 
+## 宿主路由（面板的数据端）
+
+除工具外，宿主行还注册两条只读路由，供浏览器半边或本机其它客户端读取同一份页面：
+
+| 路由 | 参数 | 返回 |
+|---|---|---|
+| `GET /api/git-graph/page` | `sessionId` 或 `path`、`cursor`、`pageSize` | `{ ok, value: { page, text, lines } }` |
+| `GET /api/git-graph/signature` | `sessionId` 或 `path` | `{ ok, value: { value, changed, … } }` |
+
+两条都带 `auth: 'required'`：鉴权交给宿主自己的会话闸，插件不碰 token；只接受 GET，
+不具有任何写副作用。`text` 与 `lines` 来自同一个渲染器，所以面板和工具看到的图永远一致。
+
 ## 已知限制（0.1.0）
 
 - **一次性读取历史**：每个快照 O(n) 读一次、布局一次，之后每页 O(页大小)。十万级提交可用，
@@ -87,8 +99,11 @@ locale 固定（解析结果不受宿主语言影响）。
 - **ASCII 是紧凑近似**：合并用 `|\` / `|/` 表示，不做多行斜线排布；真正的几何留给面板。
 - **只读**：没有 checkout / merge / commit 等写操作，这是刻意的边界，不是缺口。
 - **单仓库**：一次一个仓库；多仓库 / worktree / 外部 workspace 根的授权策略未做。
-- **没有浏览器面板**：只有工具。面板（`conversation.view` 槽位 + 宿主 RPC）是下一步，
-  数据侧已经按它的需要返回了布局结果。
+- **没有浏览器面板**：数据端（路由）已经能用并有测试，但面板本身还没接。实测结论：
+  动态客户端半体跑在受限 realm 里，`fetch` 与 `XMLHttpRequest` 都不会真正出网（请求既不到
+  达宿主、也不超时），DOM 与 `ctx.get('connection').rpc` 可用。因此面板必须走宿主 Remote
+  （`ctx.get('remote.<name>')`，即 `TypertRemoteService` + `@Remote(...)` 那套），
+  而不能直接打路由。这条路要额外的构建与装饰器支持，留给下一步。
 
 ## 开发
 

@@ -8,13 +8,10 @@
  */
 
 import path from 'node:path'
-import { createJsBackend, PAGE_SIZE } from '../lib/backend.js'
+import { PAGE_SIZE } from '../lib/backend.js'
+import { backend, sessionForPath } from '../lib/sessions.js'
 import { renderPageText } from '../lib/render.js'
 import { GitGraphError, ERROR_CODES } from '../lib/errors.js'
-
-/** One backend for the whole host process, and one session per repository root. */
-const backend = createJsBackend()
-const sessions = new Map()
 
 /** Resolve the repository path the caller meant, defaulting to the session cwd. */
 function resolveTarget(args, exec) {
@@ -23,23 +20,6 @@ function resolveTarget(args, exec) {
   const cwd = typeof sessionCwd === 'string' && sessionCwd !== '' ? sessionCwd : process.cwd()
   if (given === null) return cwd
   return path.isAbsolute(given) ? given : path.resolve(cwd, given)
-}
-
-/** Open (or reuse) a backend session for a path. */
-async function sessionFor(target) {
-  const cached = sessions.get(target)
-  if (cached !== undefined) {
-    // A cached handle can still be gone if the backend was reset; reopen then.
-    try {
-      await backend.getCapabilities(cached)
-      return cached
-    } catch {
-      sessions.delete(target)
-    }
-  }
-  const handle = await backend.openRepository(target)
-  sessions.set(target, handle.handleId)
-  return handle.handleId
 }
 
 /** Render one commit's details as text. */
@@ -112,7 +92,7 @@ export const gitGraphTool = {
 
     try {
       const target = resolveTarget(input, exec)
-      const handleId = await sessionFor(target)
+      const handleId = await sessionForPath(target)
 
       const wantDetails = typeof input.commit === 'string' && input.commit.trim() !== ''
       if (wantDetails) {
