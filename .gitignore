@@ -9,6 +9,9 @@ tmp/
 # Sandbox index (dsh_sandbox tool)
 .dsh-sandbox.json
 
+# Chat exports kept beside the project (design notes, not source)
+.dsh-chat/
+
 # OS noise
 .DS_Store
 Thumbs.db

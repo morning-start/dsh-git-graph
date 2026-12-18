@@ -16,8 +16,12 @@
     "./icon": "./icon.svg",
     "./package.json": "./package.json"
   },
+  "scripts": {
+    "test": "node --test test/layout.test.mjs test/render.test.mjs test/backend.test.mjs"
+  },
   "files": [
     "index.js",
+    "lib",
     "tools",
     "cordis.patch.yml",
     "locale/*.json",
