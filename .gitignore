@@ -1,0 +1,15 @@
+# Dependencies
+node_modules/
+
+# Local scratch
+tmp/
+.debug/
+*.log
+
+# Sandbox index (dsh_sandbox tool)
+.dsh-sandbox.json
+
+# OS noise
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,7 @@
+{
+  "category": "dev",
+  "description": {
+    "en": "Visualize the commit graph of a local Git repository — history, branches and merges — by pointing it at a repo path. Trigger it directly from a session.",
+    "zh": "输入本地 Git 仓库路径，返回该仓库的提交图（提交历史、分支、合并的可视化文本）。在会话中直接调用工具触发。"
+  }
+}
